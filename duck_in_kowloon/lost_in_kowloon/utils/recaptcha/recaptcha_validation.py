@@ -1,7 +1,7 @@
 from contact.recaptcha import RecaptchaUnavailableError, verify_contact_token
 
 
-def validate_recaptcha(request):
+def validate_recaptcha(request, expected_action="contact_submit"):
     token = request.data.get("recaptchaToken")
     if not isinstance(token, str) or not token.strip():
         return {
@@ -10,7 +10,7 @@ def validate_recaptcha(request):
         }, 400
 
     try:
-        verified = verify_contact_token(token)
+        verified = verify_contact_token(token, expected_action)
     except RecaptchaUnavailableError:
         return {
             "success": False,

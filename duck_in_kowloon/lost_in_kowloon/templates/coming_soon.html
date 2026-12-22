@@ -11,7 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    {% if newsletter_consent %}
+    <script src="https://www.google.com/recaptcha/enterprise.js?render={{ recaptcha_site_key }}" defer></script>
     <script src="{% static 'js/newsletter.js' %}" defer></script>
+    {% endif %}
     <style>
         :root { color-scheme: light; font-family: "Trebuchet MS", Arial, sans-serif; color: #173d35; background: #f8f2e4; }
         * { box-sizing: border-box; }
@@ -115,7 +118,7 @@
             <h2 id="newsletter-heading">Notify me for grand opening</h2>
             <p class="newsletter-intro">Be the first to hear what is happening at Duck In Kowloon.</p>
             {% if newsletter_consent %}
-            <form id="newsletter-form" method="post" action="{% url 'subscription-submit' %}" aria-labelledby="newsletter-heading" aria-describedby="newsletter-status">
+            <form id="newsletter-form" method="post" action="{% url 'subscription-submit' %}" data-recaptcha-site-key="{{ recaptcha_site_key }}" aria-labelledby="newsletter-heading" aria-describedby="newsletter-status">
                 {% csrf_token %}
                 <input type="hidden" name="consent_text_id" value="{{ newsletter_consent.pk }}">
                 <input type="hidden" name="source" value="coming_soon">

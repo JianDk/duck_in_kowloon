@@ -14,7 +14,7 @@ from subscriptions.models import ConsentText
 from .views import JOURNEY_START, duck_position
 
 
-@override_settings(COMING_SOON_ARRIVAL_DATE="2027-01-10")
+@override_settings(COMING_SOON_ARRIVAL_DATE="2027-01-10", RECAPTCHA_SITE_KEY="test-site-key")
 class ComingSoonTests(TestCase):
     def test_journey_positions_and_clamping(self):
         arrival = datetime(2027, 1, 10, tzinfo=ZoneInfo("Europe/Copenhagen"))
@@ -77,6 +77,8 @@ class ComingSoonTests(TestCase):
         self.assertContains(response, 'id="newsletter-email" name="email" type="email"')
         self.assertContains(response, 'id="newsletter-consent" name="newsletter_consent" type="checkbox" required')
         self.assertContains(response, 'action="/api/subscriptions/"')
+        self.assertContains(response, 'data-recaptcha-site-key="test-site-key"')
+        self.assertContains(response, 'enterprise.js?render=test-site-key')
         self.assertContains(response, 'src="/static/js/newsletter.js"')
         self.assertContains(response, escape(response.context["newsletter_consent"].text))
         html = response.content.decode()

@@ -7,6 +7,7 @@ class SubscriptionSerializer(serializers.Serializer):
     consent = serializers.BooleanField()
     consent_text_id = serializers.IntegerField(min_value=1)
     consent_text = serializers.CharField(trim_whitespace=False)
+    recaptchaToken = serializers.CharField(write_only=True)
 
     def validate_consent(self, value):
         if not value:

@@ -67,6 +67,15 @@ class RecaptchaVerificationTests(SimpleTestCase):
 		self.assertIsNone(self.client.create_assessment.call_args.kwargs["retry"])
 		self.assertEqual(self.client.create_assessment.call_args.kwargs["timeout"], 5)
 
+	def test_accepts_subscription_action_only_when_requested(self):
+		self.assessment.token_properties.action = "subscription_submit"
+		self.set_response(self.assessment)
+
+		self.assertTrue(verify_contact_token("test-token", "subscription_submit"))
+
+		request = self.client.create_assessment.call_args.kwargs["request"]
+		self.assertEqual(request.assessment.event.expected_action, "subscription_submit")
+
 	def test_rejects_missing_or_non_string_tokens_without_google_request(self):
 		for token in (None, "", "   ", 123, {}, []):
 			with self.subTest(token=token):
@@ -210,7 +219,7 @@ class RecaptchaValidationTests(SimpleTestCase):
 		result, status_code = validate_recaptcha(self.request)
 		self.assertIs(result["success"], True)
 		self.assertEqual(status_code, 200)
-		self.verify.assert_called_once_with("test-token")
+		self.verify.assert_called_once_with("test-token", "contact_submit")
 
 	def test_missing_or_invalid_token_never_calls_google(self):
 		for token in (None, "", "   ", 123, {}, []):
@@ -233,7 +242,7 @@ class RecaptchaValidationTests(SimpleTestCase):
 		result, status_code = validate_recaptcha(self.request)
 		self.assertIs(result["success"], False)
 		self.assertEqual(status_code, 403)
-		self.verify.assert_called_once_with("test-token")
+		self.verify.assert_called_once_with("test-token", "contact_submit")
 
 	def test_unavailable_verification_returns_failure(self):
 		self.verify.side_effect = RecaptchaUnavailableError("Unavailable")

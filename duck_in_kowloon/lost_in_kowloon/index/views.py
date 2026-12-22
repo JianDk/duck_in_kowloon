@@ -68,6 +68,7 @@ class ComingSoonView(View):
             {
                 "duck_x": duck_x,
                 "duck_y": duck_y,
+                "recaptcha_site_key": settings.RECAPTCHA_SITE_KEY,
                 "newsletter_consent": ConsentText.objects.order_by(
                     "-consent_created_at", "-pk"
                 ).first(),

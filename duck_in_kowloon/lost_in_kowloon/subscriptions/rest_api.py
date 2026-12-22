@@ -9,6 +9,8 @@ from rest_framework.renderers import JSONRenderer
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
+from utils.recaptcha.recaptcha_validation import validate_recaptcha
+
 from .models import ConsentText, Subscribers
 from .serializers import SubscriptionSerializer
 
@@ -26,6 +28,15 @@ class SubscriptionView(APIView):
             return Response({"fieldErrors": serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
 
         values = serializer.validated_data
+        verification, verification_status = validate_recaptcha(
+            request, expected_action="subscription_submit"
+        )
+        if verification.get("success") is not True:
+            return Response(
+                {"error": verification["message"]},
+                status=verification_status,
+            )
+
         email = values["email"].lower()
         with transaction.atomic():
             consent = ConsentText.objects.select_for_update().order_by(

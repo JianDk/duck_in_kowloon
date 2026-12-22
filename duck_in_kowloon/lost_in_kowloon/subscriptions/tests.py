@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.db import connection
 from django.db.migrations.executor import MigrationExecutor
@@ -69,7 +71,14 @@ class SubscriptionAPITests(TestCase):
             "consent": True,
             "consent_text_id": self.consent.pk,
             "consent_text": "Consent line one.\nConsent line two.",
+            "recaptchaToken": "test-token",
         }
+        verification_patch = patch(
+            "subscriptions.rest_api.validate_recaptcha",
+            return_value=({"success": True}, 200),
+        )
+        self.verify_recaptcha = verification_patch.start()
+        self.addCleanup(verification_patch.stop)
 
     def test_new_subscription_records_the_consented_text(self):
         response = self.client.post(self.url, self.payload, format="json")
@@ -79,6 +88,13 @@ class SubscriptionAPITests(TestCase):
         self.assertEqual(subscriber.consent_text, self.consent)
         self.assertEqual(subscriber.source, "restaurant_website")
         self.assertIsNotNone(subscriber.consent_given_at)
+        self.verify_recaptcha.assert_called_once()
+        request = self.verify_recaptcha.call_args.args[0]
+        self.assertEqual(request.data["recaptchaToken"], "test-token")
+        self.assertEqual(
+            self.verify_recaptcha.call_args.kwargs,
+            {"expected_action": "subscription_submit"},
+        )
 
     def test_existing_email_returns_same_success_without_changing_record(self):
         subscriber = Subscribers.objects.create(email="Visitor@Example.com", source="existing")
@@ -104,16 +120,30 @@ class SubscriptionAPITests(TestCase):
             {"consent": None},
             {"consent_text_id": 0},
             {"consent_text": ""},
+            {"recaptchaToken": ""},
         ):
             with self.subTest(changes=changes):
                 response = self.client.post(self.url, {**self.payload, **changes}, format="json")
                 self.assertEqual(response.status_code, 400)
                 self.assertFalse(Subscribers.objects.exists())
 
+        self.verify_recaptcha.assert_not_called()
         payload = {key: value for key, value in self.payload.items() if key != "source"}
         response = self.client.post(self.url, payload, format="json")
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Subscribers.objects.exists())
+
+    def test_rejected_recaptcha_does_not_create_subscription(self):
+        self.verify_recaptcha.return_value = (
+            {"success": False, "message": "Security verification failed."}, 403,
+        )
+
+        response = self.client.post(self.url, self.payload, format="json")
+
+        self.assertEqual(response.status_code, 403)
+        self.assertEqual(response.json(), {"error": "Security verification failed."})
+        self.assertFalse(Subscribers.objects.exists())
+        self.verify_recaptcha.assert_called_once()
 
     def test_outdated_or_missing_consent_text_is_rejected(self):
         self.consent.text = "Updated consent wording"

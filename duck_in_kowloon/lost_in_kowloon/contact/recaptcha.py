@@ -11,7 +11,7 @@ class RecaptchaUnavailableError(Exception):
     pass
 
 
-def verify_contact_token(token):
+def verify_contact_token(token, expected_action="contact_submit"):
     if not isinstance(token, str) or not token.strip():
         return False
 
@@ -34,7 +34,7 @@ def verify_contact_token(token):
     event = recaptchaenterprise_v1.Event()
     event.site_key = settings.RECAPTCHA_SITE_KEY
     event.token = token
-    event.expected_action = "contact_submit"
+    event.expected_action = expected_action
 
     assessment = recaptchaenterprise_v1.Assessment()
     assessment.event = event
@@ -59,7 +59,7 @@ def verify_contact_token(token):
     properties = assessment.token_properties
     if (
         not properties.valid
-        or properties.action != "contact_submit"
+        or properties.action != expected_action
         or properties.hostname not in settings.RECAPTCHA_ALLOWED_HOSTNAMES
     ):
         return False

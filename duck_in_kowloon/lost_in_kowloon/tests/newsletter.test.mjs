@@ -5,7 +5,7 @@ import vm from "node:vm";
 
 const script = readFileSync(new URL("../static/js/newsletter.js", import.meta.url), "utf8");
 
-function setup({ valid = true, checked = true, fetchImpl } = {}) {
+function setup({ valid = true, checked = true, fetchImpl, recaptcha = true } = {}) {
     const button = { disabled: true };
     const email = { value: "  visitor@example.com  " };
     let consentChange;
@@ -21,6 +21,7 @@ function setup({ valid = true, checked = true, fetchImpl } = {}) {
     let resets = 0;
     const form = {
         action: "/api/subscriptions/",
+        dataset: { recaptchaSiteKey: "test-site-key" },
         elements: {
             csrfmiddlewaretoken: { value: "csrf-token" },
             consent_text_id: { value: "7" },
@@ -51,9 +52,24 @@ function setup({ valid = true, checked = true, fetchImpl } = {}) {
         requests.push(args);
         return fetchImpl(...args);
     };
+    const window = recaptcha ? {
+        grecaptcha: {
+            enterprise: {
+                ready: (callback) => callback(),
+                execute: async (siteKey, options) => {
+                    assert.equal(siteKey, "test-site-key");
+                    assert.deepEqual(options, { action: "subscription_submit" });
+                    return "recaptcha-token";
+                },
+            },
+        },
+    } : {};
     vm.runInNewContext(script, {
         document,
         fetch,
+        window,
+        setTimeout,
+        clearTimeout,
         console: { error() {} },
     });
 
@@ -107,9 +123,19 @@ test("valid signup sends consent and CSRF token and reports success", async () =
         consent: true,
         consent_text_id: 7,
         consent_text: "Consent wording",
+        recaptchaToken: "recaptcha-token",
     });
     assert.equal(page.resets, 1);
     assert.equal(page.status.textContent, "Subscription successful.");
+    assert.equal(page.button.disabled, false);
+});
+
+test("signup does not reach the API if reCAPTCHA is unavailable", async () => {
+    const page = setup({ recaptcha: false });
+    await page.submit();
+    assert.equal(page.requests.length, 0);
+    assert.equal(page.status.textContent, "Security verification could not be completed. Please try again.");
+    assert.equal(page.resets, 0);
     assert.equal(page.button.disabled, false);
 });
 
