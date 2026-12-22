@@ -1,0 +1,40 @@
+sudo apt update
+sudo apt install python3-pip python3-dev libpq-dev postgresql postgresql-contrib
+#During installation of postgres a user named postgres is installed. Use this user 
+#to perform administrative tasks in postgres
+sudo -u postgres psql
+CREATE DATABASE kowloon_duck_db;
+CREATE USER kowloon_duck_user WITH PASSWORD 'use a password from .env';
+ALTER ROLE kowloon_duck_user SET client_encoding TO 'utf8';
+ALTER ROLE kowloon_duck_user SET default_transaction_isolation TO 'read committed';
+ALTER ROLE kowloon_duck_user SET timezone TO 'UTC';
+GRANT ALL PRIVILEGES ON DATABASE pos_db TO kowloon_duck_user;
+GRANT ALL PRIVILEGES ON SCHEMA public TO kowloon_duck_user;
+ALTER USER kowloon_duck_user WITH SUPERUSER;
+#Quit postgres
+\q
+#Add psycopg2 to poetry
+poetry add psycopg2
+
+#In settings.py add
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'kowloon_duck_db',
+        'USER': 'kowloon_duck_user',
+        'PASSWORD': 'password from .env',
+        'HOST': 'localhost',
+        'PORT': '',
+    }
+}
+
+#To backup a database
+pg_dump -U kowloon_duck_user -d pos_db -h localhost -Fc -f backup_pos_db_24-07-2025.dump
+
+#To Restore the database
+sudo su postgres
+psql
+DROP DATABASE pos_db;
+
+#To restore a database
+pg_restore -U kowloon_duck_user -h localhost -d pos_db backup_pos_db_14-08-2025.dump

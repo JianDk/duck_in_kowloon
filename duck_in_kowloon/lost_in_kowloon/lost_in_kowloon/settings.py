@@ -27,6 +27,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 # See https://docs.djangoproject.com/en/6.1/howto/deployment/checklist/
 
 SECRET_KEY = env('SECRET_KEY')
+COMING_SOON_ARRIVAL_DATE = env('COMING_SOON_ARRIVAL_DATE', default='')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -55,6 +56,7 @@ INSTALLED_APPS = [
     'rest_framework',
     'index',
     'contact',
+    'subscriptions',
 ]
 
 MIDDLEWARE = [
@@ -93,8 +95,12 @@ WSGI_APPLICATION = 'lost_in_kowloon.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': 'kowloon_duck_db',
+        'USER': 'kowloon_duck_user',
+        'PASSWORD': env('POSTGRES_PASSWORD'),
+        'HOST': 'localhost',
+        'PORT': '',
     }
 }
 

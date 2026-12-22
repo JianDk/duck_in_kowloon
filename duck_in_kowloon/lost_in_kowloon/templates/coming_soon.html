@@ -1,0 +1,140 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Duck In Kowloon is opening in January in Copenhagen. Follow our duck on its journey from Kowloon.">
+    <title>Opening in January | Duck In Kowloon</title>
+    <link rel="icon" type="image/png" href="{% static 'images/favicon-32x32.png' %}">
+    <link rel="stylesheet" href="{% static 'tailwindcss/styles.css' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="{% static 'js/newsletter.js' %}" defer></script>
+    <style>
+        :root { color-scheme: light; font-family: "Trebuchet MS", Arial, sans-serif; color: #173d35; background: #f8f2e4; }
+        * { box-sizing: border-box; }
+        body { margin: 0; }
+        .page { min-height: 100vh; overflow: hidden; background: radial-gradient(circle at 8% 30%, #f5dfb9 0, transparent 22%), radial-gradient(circle at 91% 12%, #f6dcb6 0, transparent 19%), #f8f2e4; }
+        .header { display: flex; justify-content: center; padding: 22px 24px 0; }
+        .logo { display: block; width: min(230px, 52vw); height: 74px; object-fit: contain; }
+        main { width: min(1120px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 42px; text-align: center; }
+        .eyebrow { display: inline-block; margin: 0 0 12px; color: #a43838; font-size: .73rem; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+        h1 { margin: 0; color: #164b3c; font-family: Georgia, serif; font-size: clamp(3rem, 8vw, 6.4rem); line-height: .96; letter-spacing: -.055em; }
+        .intro { max-width: 500px; margin: 18px auto 0; color: #4a5a4d; font-size: clamp(1rem, 2vw, 1.18rem); line-height: 1.55; }
+        .map-wrap { position: relative; margin: 26px auto 0; padding: 8px; border: 2px solid #214d3d; border-radius: 30px; background: #fffaf0; box-shadow: 0 10px 0 #d9c8a9; }
+        .map { display: block; width: 100%; height: auto; overflow: hidden; border-radius: 22px; background: #dce9df; }
+        .map-label { font-family: "Trebuchet MS", Arial, sans-serif; fill: #254c3d; font-weight: bold; }
+        .map-caption { display: flex; justify-content: space-between; gap: 12px; padding: 16px 14px 11px; color: #37594a; font-size: .76rem; font-weight: 800; letter-spacing: .12em; text-align: left; text-transform: uppercase; }
+        .map-caption span:last-child { color: #a43838; text-align: right; }
+        .signoff { margin: 32px 0 0; color: #7b654a; font-size: .83rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+        .slogan { margin: 12px 0 0; color: #164b3c; font-family: Georgia, serif; font-size: clamp(1.7rem, 4vw, 2.5rem); font-weight: bold; }
+        .newsletter { background: #e9dec8; padding: 56px 16px; }
+        .newsletter-card { width: min(660px, 100%); margin: 0 auto; padding: clamp(24px, 5vw, 48px); border: 2px solid #214d3d; border-radius: 24px; background: #fffaf0; box-shadow: 0 8px 0 #d9c8a9; }
+        .newsletter h2 { margin: 0; color: #164b3c; font-family: Georgia, serif; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.1; }
+        .newsletter-intro { margin: 12px 0 24px; color: #4a5a4d; line-height: 1.5; }
+        .newsletter-label { display: block; margin-bottom: 8px; font-weight: 700; }
+        .newsletter-email { width: 100%; min-height: 48px; padding: 11px 14px; border: 1px solid #698a70; border-radius: 8px; background: #fff; color: #173d35; font: inherit; }
+        .newsletter-consent { display: flex; align-items: flex-start; gap: 10px; margin: 18px 0 8px; line-height: 1.5; cursor: pointer; }
+        .newsletter-consent input { flex: 0 0 auto; width: 20px; height: 20px; margin: 2px 0 0; accent-color: #164b3c; }
+        .newsletter-consent-text { margin: 0 0 18px; color: #4a5a4d; font-size: .9rem; white-space: pre-line; }
+        .newsletter-consent-text[hidden] { display: none; }
+        .newsletter-email:focus-visible, .newsletter-consent input:focus-visible { outline: 3px solid #a43838; outline-offset: 3px; }
+        .newsletter-button { display: block; min-height: 48px; margin-left: auto; padding: 12px 28px; border: 0; border-radius: 8px; background: #164b3c; color: #fff; font: inherit; font-weight: 700; }
+        .newsletter-button:disabled { background: #697e71; cursor: not-allowed; }
+        .newsletter-status { margin: 12px 0 0; color: #4a5a4d; font-size: .9rem; }
+        @media (max-width: 600px) {
+            .header { padding-top: 16px; }
+            .logo { height: 58px; }
+            main { padding-top: 25px; }
+            .intro { max-width: 320px; }
+            .map-wrap { margin-top: 24px; padding: 5px; border-radius: 20px; }
+            .map { border-radius: 14px; }
+            .map-caption { padding: 12px 8px 8px; font-size: .6rem; letter-spacing: .06em; }
+        }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header class="header">
+        <img class="logo" src="{% static 'images/logo.png' %}" alt="Duck In Kowloon">
+    </header>
+    <main>
+        <p class="eyebrow">From Kowloon to Copenhagen</p>
+        <h1>Opening in January<span style="color: #bc4942">.</span></h1>
+        <p class="intro">Something delicious is on its way to Copenhagen. The duck has left Kowloon.</p>
+
+        <div class="map-wrap">
+            <svg class="map" viewBox="470 -15 410 320" role="img" aria-labelledby="map-title map-description" xmlns="http://www.w3.org/2000/svg">
+                <title id="map-title">A duck's journey from Kowloon to Copenhagen</title>
+                <desc id="map-description">An illustrated map centered on a duck travelling along a dotted route from Kowloon to Copenhagen.</desc>
+                <rect width="1000" height="500" fill="#dce9df"/>
+                {% include "world_map_land.svg" %}
+                <g fill="none" stroke="#aac9b7" stroke-width="3" stroke-linecap="round" opacity=".8">
+                    <path d="M38 365q24-9 48 0m-34 12q24-9 48 0M407 389q26-9 52 0m-37 12q26-9 52 0M885 423q25-9 50 0m-35 12q25-9 50 0"/>
+                </g>
+                <path d="M817 188 Q690 10 535 95" fill="none" stroke="#bd4941" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 13"/>
+                <g>
+                    <circle cx="535" cy="95" r="9" fill="#f8f2e4" stroke="#bd4941" stroke-width="3"/>
+                    <circle cx="535" cy="95" r="3" fill="#bd4941"/>
+                    <circle cx="817" cy="188" r="9" fill="#f8f2e4" stroke="#bd4941" stroke-width="3"/>
+                    <circle cx="817" cy="188" r="3" fill="#bd4941"/>
+                </g>
+                <g class="map-label">
+                    <text x="535" y="125" text-anchor="middle" font-size="16">COPENHAGEN</text>
+                    <text x="535" y="140" text-anchor="middle" font-size="10" letter-spacing="2">DENMARK</text>
+                    <text x="817" y="218" text-anchor="middle" font-size="16">KOWLOON</text>
+                    <text x="817" y="233" text-anchor="middle" font-size="10" letter-spacing="2">HONG KONG</text>
+                </g>
+                <g transform="translate({{ duck_x }} {{ duck_y }})">
+                    <defs>
+                        <clipPath id="duck-icon-clip">
+                            <circle cx="0" cy="-30" r="40"/>
+                        </clipPath>
+                    </defs>
+                    <circle cx="0" cy="-30" r="41" fill="#fff" stroke="#254c3d" stroke-width="2"/>
+                    <image href="{% static 'images/kowloon_duck_icon.png' %}" x="-40" y="-70" width="80" height="80" clip-path="url(#duck-icon-clip)"/>
+                </g>
+                <g fill="#bd4941" opacity=".7">
+                    <path d="M600 235l3 8 8 3-8 3-3 8-3-8-8-3 8-3Z"/>
+                    <path d="M865 255l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+                </g>
+            </svg>
+            <div class="map-caption" aria-hidden="true">
+                <span>Next stop: Copenhagen</span>
+                <span>A little duck with a big journey</span>
+            </div>
+        </div>
+        <p class="signoff">Duck In Kowloon &nbsp;·&nbsp; Copenhagen</p>
+        <p class="slogan">Let's get lost!</p>
+    </main>
+    <section class="newsletter" aria-labelledby="newsletter-heading">
+        <div class="newsletter-card">
+            <p class="eyebrow">Stay in the loop</p>
+            <h2 id="newsletter-heading">Notify me for grand opening</h2>
+            <p class="newsletter-intro">Be the first to hear what is happening at Duck In Kowloon.</p>
+            {% if newsletter_consent %}
+            <form id="newsletter-form" method="post" action="{% url 'subscription-submit' %}" aria-labelledby="newsletter-heading" aria-describedby="newsletter-status">
+                {% csrf_token %}
+                <input type="hidden" name="consent_text_id" value="{{ newsletter_consent.pk }}">
+                <input type="hidden" name="source" value="coming_soon">
+                <label class="newsletter-label" for="newsletter-email">Email address</label>
+                <input class="newsletter-email" id="newsletter-email" name="email" type="email" maxlength="254" autocomplete="email" placeholder="you@example.com" required>
+                <label class="newsletter-consent" for="newsletter-consent">
+                    <input id="newsletter-consent" name="newsletter_consent" type="checkbox" required aria-controls="newsletter-consent-text">
+                    <span>Subscribe to the newsletter</span>
+                </label>
+                <p class="newsletter-consent-text" id="newsletter-consent-text" hidden>{{ newsletter_consent.text }}</p>
+                <button class="newsletter-button" type="submit" disabled>Subscribe</button>
+                <p class="newsletter-status" id="newsletter-status" role="status" aria-live="polite">Enable JavaScript to subscribe.</p>
+            </form>
+            {% else %}
+            <p class="newsletter-status" role="status">Newsletter signup is temporarily unavailable.</p>
+            {% endif %}
+        </div>
+    </section>
+    {% include 'footer.html' %}
+</div>
+</body>
+</html>

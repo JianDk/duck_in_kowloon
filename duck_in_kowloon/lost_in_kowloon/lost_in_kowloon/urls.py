@@ -27,6 +27,7 @@ urlpatterns = [
     ), name="login"),
     path("", include("index.urls")),
     path("", include("contact.urls")),
+    path("", include("subscriptions.urls")),
     path("cookies/", include("cookie_consent.urls")),
 ]
 
