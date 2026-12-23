@@ -16,11 +16,13 @@
 
     <section class="mt-8 space-y-3">
         <h2 class="font-heading text-xl font-bold leading-tight text-primary">1. Dataansvarlig</h2>
-        <p>Duck In Kowloon drives af Yue Yuan ApS, som er dataansvarlig for behandlingen af dine personoplysninger.</p>
-        <p><strong>Virksomhed:</strong> Yue Yuan ApS<br>
-            <strong>CVR-nr.:</strong> 46541154<br>
-            <strong>Adresse:</strong> Nørre Farimagsgade 13 KL TH, 1364 København<br>
+        {% if company %}
+        <p>{{ company.name }} er dataansvarlig for behandlingen af dine personoplysninger.</p>
+        <p><strong>Virksomhed:</strong> {{ company.name }}<br>
+            <strong>CVR-nr.:</strong> {{ company.cvr }}<br>
+            <strong>Adresse:</strong> {{ company.address_street }} {{ company.address_street_number }}, {{ company.address_post_code }} {{ company.address_city }}<br>
             <strong>E-mail:</strong> kontakt@duckin.dk</p>
+        {% endif %}
     </section>
 
     <section class="mt-8 space-y-3">
@@ -100,7 +102,7 @@
         <p>Den seneste version vil altid være tilgængelig på vores hjemmeside.</p>
     </section>
 
-    <p class="mt-8">Yue Yuan ApS</p>
+    {% if company %}<p class="mt-8">{{ company.name }}</p>{% endif %}
 </main>
 {% include 'footer.html' %}
 {% endblock %}

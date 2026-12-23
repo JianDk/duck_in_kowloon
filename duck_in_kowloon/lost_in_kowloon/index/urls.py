@@ -1,15 +1,15 @@
 from django.urls import path
-from django.views.generic import TemplateView
 from .views import (
     ComingSoonView,
     IndexView,
+    PrivacyPolicyView,
 )
 
 urlpatterns = [
     path("", ComingSoonView.as_view(), name="index_view"),
     path(
         "privacy/",
-        TemplateView.as_view(template_name="privacy.html"),
+        PrivacyPolicyView.as_view(),
         name="privacy",
     ),
 ]

@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     'index',
     'contact',
     'subscriptions',
+    'company',
 ]
 
 MIDDLEWARE = [

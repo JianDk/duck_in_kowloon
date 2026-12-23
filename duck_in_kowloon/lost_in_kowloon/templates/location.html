@@ -41,12 +41,13 @@
                                 Address
                             </h3>
 
+                            {% if restaurant %}
                             <p class="mt-1 wrap-break-word leading-relaxed text-ink-muted">
-                                Nørre Farimagsgade 15<br>
-                                1364 København K
+                                {{ restaurant.address_street }} {{ restaurant.address_street_number }}<br>
+                                {{ restaurant.address_post_code }} {{ restaurant.address_city }}
                             </p>
 
-                            <a href="https://www.google.com/maps/search/?api=1&query=N%C3%B8rre+Farimagsgade+15%2C+1364+K%C3%B8benhavn+K"
+                            <a href="https://www.google.com/maps/search/?api=1&query={{ restaurant.address_street|urlencode }}%20{{ restaurant.address_street_number|urlencode }}%2C%20{{ restaurant.address_post_code|urlencode }}%20{{ restaurant.address_city|urlencode }}"
                                 target="_blank" rel="noopener noreferrer"
                                 class="mt-3 inline-flex min-h-11 items-center gap-2 font-semibold text-primary underline decoration-accent decoration-2 underline-offset-4 transition-colors hover:text-accent-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent-ink">
 
@@ -57,6 +58,7 @@
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M7 17 17 7M7 7h10v10" />
                                 </svg>
                             </a>
+                            {% endif %}
                         </div>
                     </div>
 
@@ -128,11 +130,13 @@
                 <!-- Map panel -->
                 <div class="relative min-h-70 bg-surface md:min-h-full">
 
-                    <iframe title="Duck In Kowloon location map"
-                        src="https://maps.google.com/maps?q=N%C3%B8rre%20Farimagsgade%2015%2C%201364%20K%C3%B8benhavn%20K&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                    {% if restaurant %}
+                    <iframe title="{{ restaurant.name }} location map"
+                        src="https://maps.google.com/maps?q={{ restaurant.address_street|urlencode }}%20{{ restaurant.address_street_number|urlencode }}%2C%20{{ restaurant.address_post_code|urlencode }}%20{{ restaurant.address_city|urlencode }}&t=&z=16&ie=UTF8&iwloc=&output=embed"
                         class="absolute inset-0 h-full w-full border-0" loading="lazy"
                         referrerpolicy="no-referrer-when-downgrade" allowfullscreen>
                     </iframe>
+                    {% endif %}
 
                 </div>
 

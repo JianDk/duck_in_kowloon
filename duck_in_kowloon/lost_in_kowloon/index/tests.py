@@ -10,6 +10,7 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.html import escape
 
+from company.models import Company, Restaurant
 from subscriptions.models import ConsentText
 from .views import JOURNEY_START, duck_position
 
@@ -38,8 +39,8 @@ class ComingSoonTests(TestCase):
         self.assertTemplateUsed(response, "footer.html")
         self.assertContains(response, '<link rel="stylesheet" href="/static/tailwindcss/styles.css">', html=True)
         self.assertContains(response, 'href="mailto:kontakt@duckin.dk"')
-        self.assertRegex(response.content.decode(), r'aria-label="Call Duck In Kowloon at [^"]+" hidden')
-        self.assertContains(response, 'aria-label="Contact Duck In Kowloon" hidden')
+        self.assertContains(response, 'aria-label="Call us"')
+        self.assertContains(response, 'aria-label="Contact us"')
         self.assertContains(response, 'href="tel:')
         self.assertContains(response, "Opening in January")
         self.assertContains(response, "From Kowloon to Copenhagen")
@@ -71,6 +72,43 @@ class ComingSoonTests(TestCase):
         self.assertTemplateUsed(response, "baseTemplate.html")
         self.assertContains(response, "<title>Privatlivspolitik | Duck In Kowloon</title>", html=True)
         self.assertContains(response, "Privatlivspolitik – Duck In Kowloon")
+
+    def test_business_details_come_from_company_and_restaurant_models(self):
+        company = Company.objects.create(
+            name="Example Company",
+            address_street="Company Street",
+            address_street_number="2",
+            address_post_code="1000",
+            address_city="Copenhagen",
+            cvr="12345678",
+        )
+        restaurant = Restaurant.objects.create(
+            name="Example Restaurant",
+            address_street="Restaurant Street",
+            address_street_number="42",
+            address_post_code="2000",
+            address_city="Copenhagen",
+            company=company,
+        )
+
+        privacy_response = self.client.get(reverse("privacy"))
+        self.assertContains(privacy_response, "Example Company")
+        self.assertContains(privacy_response, "12345678")
+        self.assertContains(privacy_response, "Company Street 2")
+        self.assertContains(privacy_response, "Example Restaurant")
+        self.assertContains(privacy_response, "Restaurant Street 42")
+
+        homepage_response = self.client.get(reverse("index_view"))
+        self.assertContains(homepage_response, "Example Restaurant")
+        self.assertContains(homepage_response, "Restaurant Street 42")
+        self.assertContains(homepage_response, "CVR: 12345678")
+
+        location_html = render_to_string(
+            "location.html",
+            {"restaurant": restaurant},
+        )
+        self.assertIn("Restaurant Street 42", location_html)
+        self.assertIn("Restaurant%20Street%2042", location_html)
 
     def test_newsletter_signup_shows_current_consent(self):
         response = self.client.get(reverse("index_view"))

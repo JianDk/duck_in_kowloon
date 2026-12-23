@@ -12,6 +12,7 @@ from django.views import View
 from django.views.decorators.cache import never_cache
 
 from subscriptions.models import ConsentText
+from company.models import Company, Restaurant
 from .forms import ContactForm
 from .models import Dish
 
@@ -50,6 +51,7 @@ class IndexView(View):
     def get(self, request, *args, **kwargs):
         context = {
             "title": "Duck In Kowloon | Hong Kong Roasted Duck in Copenhagen",
+            "restaurant": Restaurant.objects.first(),
         }
         return render(
             request=request,
@@ -72,5 +74,18 @@ class ComingSoonView(View):
                 "newsletter_consent": ConsentText.objects.order_by(
                     "-consent_created_at", "-pk"
                 ).first(),
+                "restaurant": Restaurant.objects.first(),
+            },
+        )
+
+
+class PrivacyPolicyView(View):
+    def get(self, request, *args, **kwargs):
+        return render(
+            request,
+            "privacy.html",
+            {
+                "company": Company.objects.first(),
+                "restaurant": Restaurant.objects.first(),
             },
         )
